@@ -1,6 +1,6 @@
 # Personal Finance Analyser
 
-**Live demo:** <!-- LIVE_DEMO -->Not deployed yet<!-- /LIVE_DEMO -->
+**Live demo:** <!-- LIVE_DEMO -->[https://01-personal-finance-analyser-wupr.vercel.app/](https://01-personal-finance-analyser-wupr.vercel.app/)<!-- /LIVE_DEMO -->
 
 ## Problem
 Raw daily transaction logs are hard to read when you want quick answers about how much money came in, where everyday spending went, and how much was actually saved. Transfers and investments mixed into expense rows can also make regular spending look much higher than it really is.
