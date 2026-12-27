@@ -257,7 +257,7 @@ with tab_insights:
             legend=dict(orientation='h', yanchor='bottom', y=1.02, xanchor='right', x=1),
             hovermode='x unified',
         )
-        st.plotly_chart(fig_trend, use_container_width=True)
+        st.plotly_chart(fig_trend, width='stretch')
     st.caption('Data ends on 20 Sep 2018, so the last month is incomplete.')
 
     col_left, col_right = st.columns(2)
@@ -283,7 +283,7 @@ with tab_insights:
                 color_discrete_sequence=['#4C78A8'],
             )
             fig_cat.update_layout(margin=dict(l=10, r=10, t=10, b=10), height=380)
-            st.plotly_chart(fig_cat, use_container_width=True)
+            st.plotly_chart(fig_cat, width='stretch')
 
     with col_right:
         st.subheader('Spending by Payment Mode')
@@ -304,7 +304,7 @@ with tab_insights:
                 color_discrete_sequence=['#59A14F'],
             )
             fig_mode.update_layout(margin=dict(l=10, r=10, t=10, b=10), height=380)
-            st.plotly_chart(fig_mode, use_container_width=True)
+            st.plotly_chart(fig_mode, width='stretch')
 
     st.subheader('Spending by Day of Week')
     if exp_cat.empty:
@@ -324,7 +324,7 @@ with tab_insights:
             color_discrete_sequence=['#F28E2B'],
         )
         fig_dow.update_layout(margin=dict(l=10, r=10, t=10, b=10), height=320)
-        st.plotly_chart(fig_dow, use_container_width=True)
+        st.plotly_chart(fig_dow, width='stretch')
 
     with st.expander('Browse filtered transactions'):
         search_text = st.text_input('Search Note or Subcategory (optional)', '')
@@ -338,7 +338,7 @@ with tab_insights:
             table_df = table_df[mask]
         table_df = table_df.sort_values('Date', ascending=False)
         st.caption(f'Showing {len(table_df):,} matching row(s).')
-        st.dataframe(table_df, use_container_width=True, hide_index=True)
+        st.dataframe(table_df, width='stretch', hide_index=True)
 
 # ---------- TAB 3: Try it (historical budget checker) ----------
 with tab_try:
@@ -427,7 +427,7 @@ with tab_try:
                     color_discrete_sequence=['#4C78A8', '#59A14F', '#72B7B2', '#E45756'],
                 )
                 fig_cmp.update_layout(showlegend=False, margin=dict(l=10, r=10, t=10, b=10), height=320)
-                st.plotly_chart(fig_cmp, use_container_width=True)
+                st.plotly_chart(fig_cmp, width='stretch')
 
                 st.caption(
                     f'Calculated from **{len(subset):,}** transaction(s) across **{active_months}** active month(s) '
@@ -446,7 +446,7 @@ with tab_try:
                     top_subs['Amount (₹)'] = top_subs['Amount'].map(format_inr)
                     st.dataframe(
                         top_subs[['Subcategory', 'Amount (₹)', 'Share %']],
-                        use_container_width=True,
+                        width='stretch',
                         hide_index=True,
                     )
 
@@ -492,7 +492,7 @@ with tab_about:
         ],
         columns=['Column', 'Meaning'],
     )
-    st.dataframe(col_info, use_container_width=True, hide_index=True)
+    st.dataframe(col_info, width='stretch', hide_index=True)
 
     st.markdown('### Limitations')
     st.markdown(
