@@ -63,7 +63,7 @@ Top 3 payment modes by everyday expense value:
 - **Incomplete final month:** The dataset ends on **20 September 2018**, so September 2018 and full-year 2018 totals are partial.
 - **Single-dataset history:** The numbers reflect one personal INR transaction log and are not general benchmarks.
 - **No forecasting model:** The **Try it** tab compares your budget against historical averages and medians instead of predicting future expenses.
-- **Small raw folder:** `notebooks/` and `outputs/` are currently empty in this repository.
+- **Small raw folder:** Only the cleaned dataset (`data/cleaned_transactions.csv`) and pre-aggregated web summary (`web/data/summary.json`) are stored; no training notebooks are included.
 
 ## Screenshots
 Add screenshots of the running app here after reviewing:
@@ -79,15 +79,12 @@ Add screenshots of the running app here after reviewing:
 │   ├── index.html      # Static web dashboard (Vercel)
 │   ├── style.css       # Responsive light/dark styling
 │   ├── script.js       # Filters, Chart.js charts & budget checker
-│   ├── data/
-│   │   └── summary.json # Compact pre-aggregated JSON from cleaned_transactions.csv
-│   └── images/
+│   └── data/
+│       └── summary.json # Compact pre-aggregated JSON from cleaned_transactions.csv
 ├── vercel.json         # Serves web/ as a static site on Vercel
 ├── app.py              # Streamlit dashboard (Streamlit Community Cloud)
 ├── data/
 │   └── cleaned_transactions.csv
-├── notebooks/
-├── outputs/
 ├── requirements.txt
 ├── .gitignore
 └── README.md
