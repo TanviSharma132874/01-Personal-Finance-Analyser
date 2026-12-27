@@ -75,7 +75,15 @@ Add screenshots of the running app here after reviewing:
 ## Folder Structure
 ```text
 01_Personal_Finance_Analyser/
-├── app.py
+├── web/
+│   ├── index.html      # Static web dashboard (Vercel)
+│   ├── style.css       # Responsive light/dark styling
+│   ├── script.js       # Filters, Chart.js charts & budget checker
+│   ├── data/
+│   │   └── summary.json # Compact pre-aggregated JSON from cleaned_transactions.csv
+│   └── images/
+├── vercel.json         # Serves web/ as a static site on Vercel
+├── app.py              # Streamlit dashboard (Streamlit Community Cloud)
 ├── data/
 │   └── cleaned_transactions.csv
 ├── notebooks/
@@ -86,32 +94,43 @@ Add screenshots of the running app here after reviewing:
 ```
 
 ## How to Run
-1. Install Python **3.10** (recommended to match the tested environment).
-2. Clone the repository and enter the folder:
+
+### Option 1: Static HTML/CSS/JS website (Vercel / local browser)
+1. Clone the repository and enter the folder:
    ```bash
    git clone https://github.com/TanviSharma132874/01-Personal-Finance-Analyser.git
    cd 01-Personal-Finance-Analyser
    ```
-3. Install dependencies:
+2. Start a local server inside `web/`:
+   ```bash
+   python -m http.server 8000 --directory web
+   ```
+3. Open `http://localhost:8000` in your browser.
+
+#### Deploying on Vercel
+- Import `TanviSharma132874/01-Personal-Finance-Analyser` on Vercel.
+- `vercel.json` sets `"outputDirectory": "web"` so Vercel serves `web/` as a static site and avoids `PYTHON_ENTRYPOINT_NOT_FOUND`.
+
+### Option 2: Streamlit dashboard (Python)
+1. Install Python **3.10** (recommended to match the tested environment).
+2. Install dependencies:
    ```bash
    pip install -r requirements.txt
    ```
-4. Run the Streamlit app:
+3. Run the Streamlit app:
    ```bash
    streamlit run app.py
    ```
-5. Open the local URL shown in your terminal (usually `http://localhost:8501`).
+4. Open the local URL shown in your terminal (usually `http://localhost:8501`).
 
-### Deploying on Streamlit Community Cloud
+#### Deploying on Streamlit Community Cloud
 - Select **Python 3.10** in the advanced settings when deploying.
 - Set the main file path to `app.py`.
-- Keep `data/cleaned_transactions.csv` committed in GitHub (it is only 274 KB and is required by the app).
+- Keep `data/cleaned_transactions.csv` committed in GitHub (it is only 274 KB and is required by `app.py`).
 
 ## Tech Stack
-- **Python 3.10**
-- **Streamlit** (web app UI and caching)
-- **Pandas** (data loading, filtering, and resampling)
-- **Plotly** (interactive, responsive charts)
+- **Static Web UI:** HTML5, CSS3 (responsive light/dark mode), Vanilla JavaScript, Chart.js
+- **Python Dashboard:** Python 3.10, Streamlit, Pandas, Plotly
 
 ## What I Learned
 - Separating transfers and investments (`Money Transfer`, `Investment`, `Public Provident Fund`, and `Transfer-Out` rows) from everyday expenses gives a much clearer picture of real spending.

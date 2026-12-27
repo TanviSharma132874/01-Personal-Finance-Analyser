@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Finance Analyser</title>
+  <meta name="description" content="Explore income, everyday spending, transfers, and savings from personal INR transaction records (2015–2018)." />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Filters -->
+    <aside class="sidebar" id="sidebar" aria-label="Filters">
+      <div class="sidebar-header">
+        <h2>Filters</h2>
+        <button type="button" class="icon-btn mobile-only" id="close-filters" aria-label="Close filters">✕</button>
+      </div>
+
+      <div class="filter-group">
+        <span class="filter-label" id="year-label">Years</span>
+        <div class="chip-group" id="year-filters" role="group" aria-labelledby="year-label"></div>
+      </div>
+
+      <div class="filter-group">
+        <label class="toggle-row" for="exclude-savings">
+          <input type="checkbox" id="exclude-savings" checked />
+          <span>Exclude transfers and savings from expenses</span>
+        </label>
+        <p class="filter-help">Removes <code>Money Transfer</code>, <code>Investment</code>, and <code>Public Provident Fund</code> from expense totals.</p>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-label-row">
+          <label class="filter-label" for="category-search">Categories (expense charts)</label>
+          <div class="inline-actions">
+            <button type="button" class="link-btn" id="cat-select-all">All</button>
+            <span aria-hidden="true">·</span>
+            <button type="button" class="link-btn" id="cat-clear-all">None</button>
+          </div>
+        </div>
+        <input type="search" id="category-search" class="input" placeholder="Search categories…" aria-label="Search categories" />
+        <div class="category-list" id="category-filters" role="group" aria-label="Select categories"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-secondary btn-full" id="theme-toggle">Toggle theme</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header class="page-header">
+        <div>
+          <h1>Personal Finance Analyser</h1>
+          <p class="subtitle">Explore income, everyday spending, transfers, and savings from personal INR transaction records (2015–2018).</p>
+        </div>
+        <button type="button" class="btn btn-secondary mobile-only" id="open-filters" aria-controls="sidebar" aria-expanded="false">
+          Filters
+        </button>
+      </header>
+
+      <!-- Status / Error banner -->
+      <div id="status-banner" class="banner banner-danger hidden" role="alert"></div>
+
+      <!-- Loading indicator -->
+      <div id="loading" class="loading-card" role="status" aria-live="polite">
+        <div class="spinner" aria-hidden="true"></div>
+        <span>Loading summary data…</span>
+      </div>
+
+      <!-- App content -->
+      <div id="app-content" class="hidden">
+        <!-- Tabs -->
+        <nav class="tabs" role="tablist" aria-label="Dashboard sections">
+          <button type="button" class="tab active" role="tab" aria-selected="true" aria-controls="tab-overview" id="btn-tab-overview" data-tab="overview">Overview</button>
+          <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="tab-insights" id="btn-tab-insights" data-tab="insights">Data insights</button>
+          <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="tab-try-it" id="btn-tab-try-it" data-tab="try-it">Budget checker</button>
+          <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="tab-about" id="btn-tab-about" data-tab="about">Method &amp; limitations</button>
+        </nav>
+
+        <!-- Filter warning when no year is selected -->
+        <div id="no-year-warning" class="banner banner-warning hidden" role="status">
+          Please select at least one year in the sidebar to see the analysis.
+        </div>
+
+        <!-- TAB 1: Overview -->
+        <section id="tab-overview" class="tab-panel active" role="tabpanel" aria-labelledby="btn-tab-overview">
+          <p class="lead">
+            This dashboard turns raw daily transaction records into a simple summary of
+            <strong>how much came in</strong>, <strong>how much was spent</strong>, and <strong>how much was saved</strong>.
+          </p>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <span class="kpi-label">Total Income</span>
+              <span class="kpi-value" id="kpi-income">₹0</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Total Expense</span>
+              <span class="kpi-value" id="kpi-expense">₹0</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Net Savings</span>
+              <span class="kpi-value" id="kpi-net">₹0</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Savings %</span>
+              <span class="kpi-value" id="kpi-savings-pct">N/A</span>
+            </div>
+          </div>
+          <p class="caption" id="overview-caption"></p>
+
+          <div class="card">
+            <h2>Key takeaways for your selection</h2>
+            <ul class="takeaway-list" id="takeaways-list"></ul>
+          </div>
+
+          <div class="card">
+            <h2>Year-by-year summary</h2>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Year</th>
+                    <th class="num">Income</th>
+                    <th class="num">Expense</th>
+                    <th class="num">Net Savings</th>
+                    <th class="num">Savings %</th>
+                  </tr>
+                </thead>
+                <tbody id="yearly-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: Data insights -->
+        <section id="tab-insights" class="tab-panel" role="tabpanel" aria-labelledby="btn-tab-insights">
+          <div class="card">
+            <h2>Monthly Income vs Expense</h2>
+            <div class="chart-box chart-box-wide">
+              <canvas id="chart-trend" aria-label="Monthly Income vs Expense line chart" role="img"></canvas>
+            </div>
+            <p class="caption">Data ends on 20 Sep 2018, so the last month is incomplete.</p>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <h2>Top 10 Expense Categories</h2>
+              <div class="chart-box">
+                <canvas id="chart-categories" aria-label="Top 10 Expense Categories bar chart" role="img"></canvas>
+              </div>
+              <p id="cat-empty-msg" class="empty-msg hidden">No expenses match the selected year and category filters.</p>
+            </div>
+
+            <div class="card">
+              <h2>Spending by Payment Mode</h2>
+              <div class="chart-box">
+                <canvas id="chart-modes" aria-label="Spending by Payment Mode bar chart" role="img"></canvas>
+              </div>
+              <p id="mode-empty-msg" class="empty-msg hidden">No expenses match the selected year and category filters.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Spending by Day of Week</h2>
+            <div class="chart-box chart-box-short">
+              <canvas id="chart-dow" aria-label="Spending by Day of Week bar chart" role="img"></canvas>
+            </div>
+            <p id="dow-empty-msg" class="empty-msg hidden">No expenses match the selected year and category filters.</p>
+          </div>
+        </section>
+
+        <!-- TAB 3: Budget checker -->
+        <section id="tab-try-it" class="tab-panel" role="tabpanel" aria-labelledby="btn-tab-try-it">
+          <div class="card">
+            <h2>Budget &amp; Spending Checker</h2>
+            <p class="lead">
+              Pick a spending category and enter a planned monthly budget.
+              This tool compares your budget against <strong>actual historical monthly spending</strong>
+              in the dataset (no machine learning prediction is used).
+            </p>
+
+            <div class="form-grid">
+              <div class="field">
+                <label class="filter-label" for="try-category">Expense category</label>
+                <select id="try-category" class="input"></select>
+              </div>
+              <div class="field">
+                <label class="filter-label" for="try-mode">Payment mode</label>
+                <select id="try-mode" class="input"></select>
+              </div>
+              <div class="field">
+                <label class="filter-label" for="try-budget">Planned monthly budget (₹)</label>
+                <input type="number" id="try-budget" class="input" min="0" step="500" value="5000" />
+              </div>
+            </div>
+
+            <div id="try-feedback" class="banner hidden" role="status"></div>
+
+            <div id="try-results">
+              <div class="kpi-grid">
+                <div class="kpi-card">
+                  <span class="kpi-label">Your Budget</span>
+                  <span class="kpi-value" id="try-kpi-budget">₹0</span>
+                </div>
+                <div class="kpi-card">
+                  <span class="kpi-label">Monthly Avg</span>
+                  <span class="kpi-value" id="try-kpi-avg">₹0</span>
+                </div>
+                <div class="kpi-card">
+                  <span class="kpi-label">Monthly Median</span>
+                  <span class="kpi-value" id="try-kpi-med">₹0</span>
+                </div>
+                <div class="kpi-card">
+                  <span class="kpi-label" id="try-kpi-max-label">Highest Month</span>
+                  <span class="kpi-value" id="try-kpi-max">₹0</span>
+                </div>
+              </div>
+
+              <div class="chart-box chart-box-short">
+                <canvas id="chart-compare" aria-label="Budget comparison bar chart" role="img"></canvas>
+              </div>
+              <p class="caption" id="try-caption"></p>
+
+              <div id="try-subs-wrap" class="subs-wrap">
+                <h3 id="try-subs-title">Top subcategories</h3>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Subcategory</th>
+                        <th class="num">Amount (₹)</th>
+                        <th class="num">Share %</th>
+                      </tr>
+                    </thead>
+                    <tbody id="try-subs-body"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: Method & limitations -->
+        <section id="tab-about" class="tab-panel" role="tabpanel" aria-labelledby="btn-tab-about">
+          <div class="card">
+            <h2>About the dataset and method</h2>
+            <ul class="detail-list">
+              <li><strong>Source:</strong> <a href="https://www.kaggle.com/datasets/prasad22/daily-transactions-dataset" target="_blank" rel="noopener noreferrer">Daily Transactions Dataset (Kaggle)</a></li>
+              <li><strong>Source data:</strong> 2,461 rows, 13 columns, 0 missing values (pre-aggregated into compact JSON summaries for the web app)</li>
+              <li><strong>Date range:</strong> 1 January 2015 to 20 September 2018</li>
+              <li><strong>Currency:</strong> INR (₹) for all rows</li>
+              <li><strong>ML status:</strong> This project is an exploratory data analysis and budgeting dashboard. No machine learning model is trained or used in this app.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h2>How totals are calculated</h2>
+            <ul class="detail-list">
+              <li><strong>Total Income:</strong> Sum of <code>Amount</code> where <code>Income/Expense</code> is <code>Income</code> (125 rows overall).</li>
+              <li><strong>Total Expense:</strong> Sum of <code>Amount</code> where <code>Income/Expense</code> is <code>Expense</code> (2,176 rows overall). When <strong>Exclude transfers and savings from expenses</strong> is checked (default), three categories are removed: <code>Money Transfer</code>, <code>Investment</code>, and <code>Public Provident Fund</code>.</li>
+              <li><strong>Transfer-Out rows:</strong> Recorded separately (160 rows overall) and excluded from both income and expenses.</li>
+              <li><strong>Net Savings:</strong> <code>Total Income - Total Expense</code></li>
+              <li><strong>Savings %:</strong> <code>(Net Savings / Total Income) × 100</code> (shown as <code>N/A</code> when Total Income is ₹0).</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h2>Limitations</h2>
+            <ul class="detail-list">
+              <li><strong>Incomplete final month:</strong> Records stop on <strong>20 Sep 2018</strong>, so September 2018 and full-year 2018 totals are partial.</li>
+              <li><strong>Single-household history:</strong> Spending patterns reflect one dataset and should not be treated as universal benchmarks.</li>
+              <li><strong>No forecasting model:</strong> The <strong>Budget checker</strong> tab compares your budget to past monthly averages rather than predicting future costs.</li>
+            </ul>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Mobile backdrop for sidebar drawer -->
+  <div class="backdrop hidden" id="sidebar-backdrop"></div>
+</body>
+</html>
